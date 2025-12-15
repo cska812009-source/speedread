@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Скорочитайка - Вход</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            min-width: 320px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        .content {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .login-form {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        h2 {
+            color: #182848;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1rem;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #4b6cb7;
+            outline: none;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 1.1rem;
+        }
+        
+        .register-link a {
+            color: #4b6cb7;
+            font-weight: bold;
+            text-decoration: none;
+        }
+        
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .container {
+                max-width: 95%;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .header {
+                padding: 25px 20px;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .content {
+                padding: 20px 15px;
+            }
+            
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            input, .btn {
+                padding: 14px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <h1>📚 Скорочитайка</h1>
+            </div>
+            <p class="tagline">Тренажёр для развития быстрого чтения</p>
+        </div>
+        
+        <div class="content">
+            <div class="login-form">
+                <h2>Вход в систему</h2>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Логин:</label>
+                        <input type="text" id="username" placeholder="Введите ваш логин" required>
+                        <div class="error-message" id="usernameError"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Пароль:</label>
+                        <input type="password" id="password" placeholder="Введите пароль" required>
+                        <div class="error-message" id="passwordError"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn">Войти в тренажёр</button>
+                </form>
+                
+                <div class="register-link">
+                    <p>Нет аккаунта? <a href="#" id="registerBtn">Зарегистрироваться</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация базы данных
+        if (!localStorage.getItem('users')) {
+            // Создаём пустую базу данных
+            localStorage.setItem('users', JSON.stringify({}));
+        }
+        
+        // Вход
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const usernameError = document.getElementById('usernameError');
+            const passwordError = document.getElementById('passwordError');
+            
+            // Сбрасываем ошибки
+            usernameError.style.display = 'none';
+            passwordError.style.display = 'none';
+            
+            if (!username.trim()) {
+                usernameError.textContent = 'Введите логин';
+                usernameError.style.display = 'block';
+                return;
+            }
+            
+            if (!password) {
+                passwordError.textContent = 'Введите пароль';
+                passwordError.style.display = 'block';
+                return;
+            }
+            
+            const users = JSON.parse(localStorage.getItem('users'));
+            
+            if (users[username] && users[username].password === password) {
+                // Сохраняем текущего пользователя
+                localStorage.setItem('currentUser', JSON.stringify({
+                    username: username,
+                    ...users[username]
+                }));
+                
+                // Переход на главную
+                window.location.href = 'main.html';
+            } else {
+                usernameError.textContent = 'Неверный логин или пароль';
+                usernameError.style.display = 'block';
+            }
+        });
+        
+        // Регистрация
+        document.getElementById('registerBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Окно ввода имени
+            let name = '';
+            while (!name || name.trim().length < 2) {
+                name = prompt('Как зовут ученика? (минимум 2 буквы)');
+                if (name === null) return; // Пользователь нажал отмена
+                if (!name || name.trim().length < 2) {
+                    alert('Имя должно быть не менее 2 букв');
+                }
+            }
+            
+            // Окно ввода возраста
+            let age = '';
+            while (!age || age < 7 || age > 12) {
+                age = prompt('Сколько лет? (от 7 до 12)');
+                if (age === null) return;
+                if (!age || age < 7 || age > 12) {
+                    alert('Возраст должен быть от 7 до 12 лет');
+                }
+            }
+            
+            // Окно ввода логина
+            let username = '';
+            while (!username || username.length < 3) {
+                username = prompt('Придумайте логин (минимум 3 символа):');
+                if (username === null) return;
+                
+                // Проверяем, не занят ли логин
+                const users = JSON.parse(localStorage.getItem('users'));
+                if (users[username]) {
+                    alert('Этот логин уже занят! Придумайте другой.');
+                    username = '';
+                } else if (username.length < 3) {
+                    alert('Логин должен быть не менее 3 символов');
+                }
+            }
+            
+            // Окно ввода пароля
+            let password = '';
+            while (!password || password.length < 4) {
+                password = prompt('Придумайте пароль (минимум 4 символа):');
+                if (password === null) return;
+                if (password.length < 4) {
+                    alert('Пароль должен быть не менее 4 символов');
+                }
+            }
+            
+            // Выбор аватара
+            const avatars = ['👦', '👧', '🐱', '🐶', '🐼', '🦊', '🐯', '🐰'];
+            const avatarText = avatars.map((avatar, index) => `${index + 1} ${avatar}`).join('\n');
+            
+            let avatarChoice = prompt(`Выберите аватар (введите номер):\n\n${avatarText}\n\nИли нажмите OK для аватара по умолчанию 👦`);
+            
+            let avatar = '👦';
+            if (avatarChoice && avatars[parseInt(avatarChoice) - 1]) {
+                avatar = avatars[parseInt(avatarChoice) - 1];
+            }
+            
+            // Сохраняем нового пользователя
+            const users = JSON.parse(localStorage.getItem('users'));
+            users[username] = {
+                name: name.trim(),
+                password: password,
+                age: age,
+                avatar: avatar,
+                score: 0,
+                level: 1,
+                createdAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Сообщение об успешной регистрации
+            alert(`✅ Регистрация успешна!\n\nДанные для входа:\n👤 Логин: ${username}\n🔐 Пароль: ${password}\n\nЗапомните эти данные!`);
+            
+            // Автоматический вход
+            localStorage.setItem('currentUser', JSON.stringify({
+                username: username,
+                ...users[username]
+            }));
+            
+            window.location.href = 'main.html';
+        });
+    </script>
+</body>
+</html>

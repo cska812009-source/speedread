@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр скорочтения</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+        
+        /* Шапка */
+        .header {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .avatar {
+            font-size: 2.5rem;
+            background: white;
+            color: #4b6cb7;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .user-details h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            color: white;
+        }
+        
+        .user-details p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .header-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .header-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-btn:hover {
+            background: white;
+            color: #4b6cb7;
+        }
+        
+        .profile-btn {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Основной контент */
+        .main-container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        /* Левая панель - настройки */
+        .settings-panel {
+            flex: 1;
+            min-width: 350px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .settings-panel h2 {
+            color: #182848;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #4b6cb7;
+            padding-bottom: 10px;
+        }
+        
+        .settings-group {
+            margin-bottom: 35px;
+        }
+        
+        .settings-group h3 {
+            color: #4b6cb7;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #555;
+            font-size: 1.1rem;
+        }
+        
+        select, input[type="range"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            background: white;
+        }
+        
+        input[type="range"] {
+            padding: 0;
+            height: 40px;
+        }
+        
+        .range-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .current-speed {
+            font-weight: bold;
+            color: #4b6cb7;
+            font-size: 1.2rem;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .checkbox-group input {
+            width: 22px;
+            height: 22px;
+            margin-right: 12px;
+        }
+        
+        .start-btn {
+            background: linear-gradient(90deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(75, 108, 183, 0.3);
+        }
+        
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Правая панель - тренажёр */
+        .trainer-panel {
+            flex: 2;
+            min-width: 500px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .word-display {
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: #182848;
+            text-align: center;
+            margin: 50px 0;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 3px solid #eaeaea;
+            padding: 30px;
+            word-break: break-word;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .control-btn {
+            padding: 18px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .next-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .next-btn:hover:not(:disabled) {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .next-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .pause-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .pause-btn:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+        
+        .stop-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .stop-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        /* Статистика тренировки */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #eaeaea;
+        }
+        
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #182848;
+            display: block;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .settings-panel, .trainer-panel {
+                min-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px;
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .header-buttons {
+                justify-content: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .control-btn {
+                width: 100%;
+            }
+            
+            .word-display {
+                font-size: 3.5rem;
+                min-height: 150px;
+                padding: 20px;
+            }
+            
+            .stat-box {
+                min-width: 120px;
+            }
+            
+            .stat-value {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-container {
+                padding: 0 15px;
+            }
+            
+            .settings-panel, .trainer-panel {
+                padding: 20px;
+            }
+            
+            .header-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .word-display {
+                font-size: 2.8rem;
+                min-height: 120px;
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.8rem;
+            }
+            
+            .control-btn {
+                padding: 16px 20px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Проверка авторизации -->
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            window.location.href = 'index.html';
+        }
+    </script>
+
+    <!-- Шапка -->
+    <header class="header">
+        <div class="user-info">
+            <div class="avatar" id="userAvatar">
+                <!-- Аватар загрузится из JS -->
+            </div>
+            <div class="user-details">
+                <h1 id="userName">Привет, Ученик!</h1>
+                <p id="userInfo">Возраст: 8 лет • Уровень: 1 • Очки: 0</p>
+            </div>
+        </div>
+        <div class="header-buttons">
+            <button class="header-btn profile-btn" onclick="window.location.href='profile.html'">
+                📊 Мой кабинет
+            </button>
+            <button class="header-btn" onclick="logout()">
+                🚪 Выйти
+            </button>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <div class="main-container">
+        <!-- Левая панель - настройки -->
+        <div class="settings-panel">
+            <h2>⚙️ Настройки тренажёра</h2>
+            
+            <div class="settings-group">
+                <h3>📊 Уровень сложности</h3>
+                <label for="level">Выбери уровень:</label>
+                <select id="level">
+                    <option value="1">Уровень 1: Короткие слова (3-4 буквы)</option>
+                    <option value="2" selected>Уровень 2: Простые слова (5-6 букв)</option>
+                    <option value="3">Уровень 3: Средние слова (7-8 букв)</option>
+                    <option value="4">Уровень 4: Длинные слова (9-10 букв)</option>
+                    <option value="5">Уровень 5: Сложные слова (11+ букв)</option>
+                </select>
+            </div>
+            
+            <div class="settings-group">
+                <h3>⚡ Скорость чтения</h3>
+                <label for="speed">
+                    Время на слово: <span class="current-speed" id="speedValue">1.0 с</span>
+                </label>
+                <input type="range" id="speed" min="0.5" max="3" step="0.1" value="1.0">
+                <div class="range-display">
+                    <span>Быстро (0.5 с)</span>
+                    <span>Медленно (3 с)</span>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <h3>🎮 Дополнительные настройки</h3>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="rotation">
+                    <label for="rotation">Вращение букв</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="flip">
+                    <label for="flip">Перевернуть слово</label>
+                </div>
+            </div>
+            
+            <button id="startBtn" class="start-btn">▶️ НАЧАТЬ ТРЕНИРОВКУ</button>
+        </div>
+        
+        <!-- Правая панель - тренажёр -->
+        <div class="trainer-panel">
+            <div class="word-display">
+                <span id="currentWord">Нажми "НАЧАТЬ ТРЕНИРОВКУ"</span>
+            </div>
+            
+            <div class="controls">
+                <button id="nextBtn" class="control-btn next-btn" disabled>
+                    <span>✅</span> ЗАПОМНИЛ! (ПРОБЕЛ)
+                </button>
+                <button id="pauseBtn" class="control-btn pause-btn">
+                    <span>⏸️</span> ПАУЗА (P)
+                </button>
+                <button id="stopBtn" class="control-btn stop-btn">
+                    <span>⏹️</span> СТОП (S)
+                </button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <span id="wordsShown" class="stat-value">0</span>
+                    <span class="stat-label">Показано слов</span>
+                </div>
+                <div class="stat-box">
+                    <span id="wordsRemembered" class="stat-value">0</span>
+                    <span class="stat-label">Запомнено слов</span>
+                </div>
+                <div class="stat-box">
+                    <span id="timer" class="stat-value">0.0 с</span>
+                    <span class="stat-label">Время на слово</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Загрузка данных пользователя
+        document.getElementById('userAvatar').textContent = currentUser.avatar || '👤';
+        document.getElementById('userName').textContent = `Привет, ${currentUser.name}!`;
+        document.getElementById('userInfo').textContent = 
+            `Возраст: ${currentUser.age} лет • Уровень: ${currentUser.level || 1} • Очки: ${currentUser.score || 0}`;
+
+        // База слов
+        const wordSets = {
+            1: ["кот", "дом", "лес", "нос", "рот", "сон", "год", "чай", "мяч", "сок", "брат", "стол", "ночь", "день", "река"],
+            2: ["школа", "книга", "ручка", "парта", "урок", "класс", "друг", "солнце", "город", "река", "осень", "зима", "весна", "лето", "дождь"],
+            3: ["мальчик", "девочка", "портфель", "учитель", "тетрадь", "карандаш", "ученик", "перемена", "школьник", "букварь", "читатель", "писатель", "рисунок", "урожай", "подарок"],
+            4: ["государство", "прекрасный", "физкультура", "экскурсия", "путешествие", "внимательный", "ответственный", "любознательный", "старательный", "прилежный", "трудолюбивый", "справедливый"],
+            5: ["электричество", "благополучие", "взаимопонимание", "сообразительность", "терпеливый", "удивительный", "хозяйственный", "благодарность", "исследование", "воспоминание", "достижение", "предприятие"]
+        };
+
+        // Элементы
+        const currentWordEl = document.getElementById('currentWord');
+        const wordsShownEl = document.getElementById('wordsShown');
+        const wordsRememberedEl = document.getElementById('wordsRemembered');
+        const timerEl = document.getElementById('timer');
+        const startBtn = document.getElementById('startBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const speedSlider = document.getElementById('speed');
+        const speedValue = document.getElementById('speedValue');
+
+        // Переменные состояния
+        let isRunning = false;
+        let isPaused = false;
+        let currentSpeed = 1.0;
+        let wordsShown = 0;
+        let wordsRemembered = 0;
+        let timerInterval;
+        let wordTimeout;
+
+        // Настройка скорости
+        speedSlider.addEventListener('input', function() {
+            currentSpeed = parseFloat(this.value);
+            speedValue.textContent = currentSpeed.toFixed(1) + ' с';
+        });
+
+        // Старт тренировки
+        startBtn.addEventListener('click', function() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            isPaused = false;
+            wordsShown = 0;
+            wordsRemembered = 0;
+            
+            startBtn.disabled = true;
+            startBtn.textContent = '⏳ ТРЕНИРОВКА ИДЁТ...';
+            nextBtn.disabled = false;
+            pauseBtn.textContent = '⏸️ ПАУЗА (P)';
+            
+            updateStats();
+            showNextWord();
+        });
+
+        // Показать следующее слово
+        function showNextWord() {
+            if (!isRunning || isPaused) return;
+            
+            clearTimeout(wordTimeout);
+            clearInterval(timerInterval);
+            
+            const level = document.getElementById('level').value;
+            const words = wordSets[level];
+            const word = words[Math.floor(Math.random() * words.length)];
+            
+            // Применяем эффекты
+            let displayWord = word;
+            if (document.getElementById('rotation').checked) {
+                displayWord = word.split('').map((c, i) => 
+                    i % 2 === 0 ? c.toUpperCase() : c.toLowerCase()
+                ).join('');
+            }
+            if (document.getElementById('flip').checked) {
+                displayWord = word.split('').reverse().join('');
+            }
+            
+            currentWordEl.textContent = displayWord;
+            wordsShown++;
+            
+            // Таймер
+            let timeLeft = currentSpeed;
+            timerEl.textContent = timeLeft.toFixed(1) + ' с';
+            
+            timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.textContent = '0.0 с';
+                    // Автопереход
+                    if (isRunning && !isPaused) {
+                        nextWord();
+                    }
+                } else {
+                    timerEl.textContent = timeLeft.toFixed(1) + ' с';
+                }
+            }, 100);
+            
+            // Автопереход
+            wordTimeout = setTimeout(() => {
+                if (isRunning && !isPaused) {
+                    nextWord();
+                }
+            }, currentSpeed * 1000);
+            
+            updateStats();
+        }
+
+        // Следующее слово
+        function nextWord() {
+            if (!isRunning || isPaused) return;
+            wordsRemembered++;
+            updateStats();
+            showNextWord();
+        }
+
+        // Обновление статистики
+        function updateStats() {
+            wordsShownEl.textContent = wordsShown;
+            wordsRememberedEl.textContent = wordsRemembered;
+            
+            // Обновляем очки пользователя
+            const users = JSON.parse(localStorage.getItem('users'));
+            if (users && users[currentUser.username]) {
+                users[currentUser.username].score = (users[currentUser.username].score || 0) + 1;
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+        }
+
+        // Пауза
+        pauseBtn.addEventListener('click', function() {
+            if (!isRunning) return;
+            
+            isPaused = !isPaused;
+            if (isPaused) {
+                clearTimeout(wordTimeout);
+                clearInterval(timerInterval);
+                this.textContent = '▶️ ПРОДОЛЖИТЬ (P)';
+            } else {
+                this.textContent = '⏸️ ПАУЗА (P)';
+                showNextWord();
+            }
+        });
+
+        // Стоп
+        stopBtn.addEventListener('click', function() {
+            if (!isRunning) return;
+            
+            isRunning = false;
+            isPaused = false;
+            
+            clearTimeout(wordTimeout);
+            clearInterval(timerInterval);
+            
+            currentWordEl.textContent = "Тренировка завершена!";
+            startBtn.disabled = false;
+            startBtn.textContent = '▶️ НАЧАТЬ ТРЕНИРОВКУ';
+            nextBtn.disabled = true;
+            pauseBtn.textContent = '⏸️ ПАУЗА (P)';
+            
+            // Сохраняем историю тренировки
+            saveTrainingHistory();
+            
+            // Результаты
+            const accuracy = wordsShown > 0 ? Math.round((wordsRemembered / wordsShown) * 100) : 0;
+            alert(`🎉 Тренировка завершена, ${currentUser.name}!\n\n📊 Результаты:\n• Показано слов: ${wordsShown}\n• Запомнено: ${wordsRemembered}\n• Точность: ${accuracy}%\n• +${wordsRemembered} очков!\n\nРезультаты сохранены в вашем кабинете.`);
+        });
+
+        // Сохранить историю тренировки
+        function saveTrainingHistory() {
+            const trainingHistory = JSON.parse(localStorage.getItem('trainingHistory')) || {};
+            
+            if (!trainingHistory[currentUser.username]) {
+                trainingHistory[currentUser.username] = [];
+            }
+            
+            const trainingData = {
+                date: new Date().toISOString(),
+                wordsShown: wordsShown,
+                wordsRemembered: wordsRemembered,
+                level: document.getElementById('level').value,
+                speed: currentSpeed,
+                accuracy: wordsShown > 0 ? Math.round((wordsRemembered / wordsShown) * 100) : 0
+            };
+            
+            trainingHistory[currentUser.username].push(trainingData);
+            
+            // Сохраняем только последние 50 тренировок
+            if (trainingHistory[currentUser.username].length > 50) {
+                trainingHistory[currentUser.username] = trainingHistory[currentUser.username].slice(-50);
+            }
+            
+            localStorage.setItem('trainingHistory', JSON.stringify(trainingHistory));
+        }
+
+        // Управление клавишами
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' && isRunning && !isPaused) {
+                nextWord();
+                e.preventDefault();
+            } else if (e.code === 'KeyP' && isRunning) {
+                pauseBtn.click();
+                e.preventDefault();
+            } else if (e.code === 'KeyS' && isRunning) {
+                stopBtn.click();
+                e.preventDefault();
+            }
+        });
+
+        // Выход
+        function logout() {
+            if (confirm(`${currentUser.name}, ты уверен, что хочешь выйти?`)) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Инициализация
+        speedValue.textContent = currentSpeed.toFixed(1) + ' с';
+        nextBtn.addEventListener('click', nextWord);
+    </script>
+</body>
+</html>
